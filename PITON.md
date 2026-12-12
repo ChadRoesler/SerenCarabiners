@@ -140,7 +140,7 @@ its hook print the preface (before the dedication: the room, then who walks
 into it), and a woken session never gets it.
 
 | Harness | Dedication | Preface |
-|---|---|---|
+| --- | --- | --- |
 | Claude Code | SessionStart hook prints it, as today; a box with no Margin gets the hook too, pointed at its yaml | the same hook, before the dedication, only with `piton_preface: true` in claude.yaml, never on a wake: a hook cannot replace the system prompt, so the page arrives beside it |
 | Codex | the SessionStart hook, and in the wake message itself | the hook only with `piton_preface: true`; never in a wake message |
 | Copilot | **to decide** | **to decide** |
@@ -194,7 +194,7 @@ already edits a page through a `note` field (the wake note is `framing.md`).
 The piton is one more section of it, **"The pages at the door"**:
 
 | Key | Kind | Writes |
-|---|---|---|
+| --- | --- | --- |
 | `piton.preface` "Who writes the room page (preface)" | choice: the model / you / nobody | `piton.yaml` |
 | `piton.preface_page` "The room page" | note; read only unless the room page is yours | `preface.md`, through `Piton.set` (`by: operator`, `why: saved from the settings form`), so every save is a version |
 | `piton.dedication` "Who writes its own page (dedication)" | choice | `piton.yaml` |

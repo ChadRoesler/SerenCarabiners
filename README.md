@@ -10,7 +10,7 @@ the harness asks the carabiner, and nothing else of Seren ever learns which
 harness it is talking to:
 
 | Verb | What it does | Who asks |
-|---|---|---|
+| --- | --- | --- |
 | `register` | tell the harness where the model's MCP server is and how to authenticate, with no token on a command line | the Workbench (the one door), any component wanted direct |
 | `wake` | start a headless session with a message, memory tools pre-approved, framed the way *this* harness needs | the Hippocampus (a draft, a brief asked for), Lodestar's scheduler, the Observatory |
 | `bookmark` | put Margin's bookmark in front of the model as a session starts | Margin, the Workbench |
@@ -195,7 +195,7 @@ codex-cli 0.162.1 and its source, and run end to end against the real binary
 with a stand-in model and MCP server, 14 Oct 2026):
 
 | Verb | In Codex |
-|---|---|
+| --- | --- |
 | `register` | a `[mcp_servers.<name>]` table in `$CODEX_HOME/config.toml` with `http_headers_helper` = `kbh codex headers <connection>`: no token in Codex's files, a rotated one needs no re-registration. The file is edited by whole tables, everything else kept, the old one kept as `config.toml.seren-bak`; one that does not parse, or spells `mcp_servers` as an inline table or dotted keys, is not touched. |
 | `wake` | `codex exec -C <project> ... -` with the message on stdin and, **for that run only**, each server `default_tools_approval_mode=approve` and `required=true`. Without the approve, a headless Codex refuses every memory call ("requires approval, but approval policy is never"); with `required`, a memory server that is down stops the run instead of waking the model without it. The sandbox stays exec's read-only default. Margin's bookmark goes in the message itself. |
 | `bookmark` | a `SessionStart` hook in `$CODEX_HOME/hooks.json` (matcher `startup\|resume`) for the sessions you open. Codex runs a user hook only after you trust it once under `/hooks`; a wake does not depend on it, and the hook stays quiet inside a wake so the bookmark is not said twice. |
@@ -222,7 +222,7 @@ python codex.kbh codex belay --dry-wake
 real Copilot.
 
 | Verb | In Copilot |
-|---|---|
+| --- | --- |
 | `register` | an entry under `mcpServers` in `$COPILOT_HOME/mcp-config.json` (`~/.copilot/` by default). The Copilot CLI and Copilot in VS Code both read that file, so one registration serves the terminal and the editor. Everything else in the file is kept, the old one stays as `.seren-bak`, and a file that is not JSON is not touched. |
 | `wake` | `copilot -p <message> --allow-tool <server> ...` in the project folder: every tool of the yaml's servers allowed, nothing else. The CLI only: Copilot in an editor has no headless start, and a box with no `copilot` binary says so and is still a whole install. A Windows `copilot.cmd` shim is refused, because cmd.exe would cut the message at its first line; install with winget, or name the `.exe` with `SEREN_COPILOT_BIN`. |
 | `bookmark`, `presence`, `due` | unsupported for now. The CLI has `sessionStart` and `sessionEnd` hooks, which is where the first two would go. |
