@@ -91,7 +91,7 @@ box with Lodestar and a box without one run the same command.
 One standalone file per harness. You install only the ones you want, like a
 wheel; `install` pushes what a person edits out beside it.
 
-```
+``` text
 claude.kbh                      the zip: the binder + the Claude carabiner (+ a shipped custom/, if any)
 ├─ claude.yaml                  pushed out of the zip's config.yaml and filled in; never overwritten
 ├─ framing.md                   pushed out of the zip; the first words a woken session reads; yours to edit
@@ -312,7 +312,7 @@ note and the pain-point list are in the Seren punch list under "Carabiners".
 
 ## Layout
 
-```
+``` text
 kbh/                 the binder: cli, connection files + tokens, settings merge, belay
 kbh/carabiners/      one subpackage per harness, each with a CARABINER class
   claude/            register.py  wake.py  bookmark.py  config.yaml  framing.md
@@ -353,7 +353,7 @@ Windows, refuses a tag that does not match the version, builds every `.kbh`
 plus `seren.kbh`, runs each one standalone from an empty directory, and
 publishes them with sha256 files as GitHub release assets:
 
-```
+``` text
 https://github.com/<owner>/SerenCarabiners/releases/download/v0.1.0/claude.kbh
 https://github.com/<owner>/SerenCarabiners/releases/download/v0.1.0/claude.kbh.sha256
 ```

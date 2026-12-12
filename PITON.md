@@ -37,7 +37,7 @@ hardware side.
 
 ## The shape on disk
 
-```
+``` text
 ~/.seren/piton/                one per box, shared by every carabiner on it
 ├─ piton.yaml                  the options (below); small, rarely touched
 ├─ dedication.md               the page as it is now; plain text, open it in Notepad
