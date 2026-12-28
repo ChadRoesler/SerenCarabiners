@@ -41,6 +41,8 @@ def workbench():
             path, _, query = self.path.partition("?")
             if state["old"]:
                 self.send_response(404); self.end_headers(); return
+            if path == "/waiting" and state.get("waiting") is not None:
+                return self._json(state["waiting"])
             if path == "/pages":
                 return self._json({pg: ({"seq": vs[-1]["seq"], "set_at": vs[-1]["set_at"], "by": "self",
                                          "chars": len(vs[-1]["text"]), "cap": 2000} if vs else None)
@@ -104,7 +106,7 @@ def test_what_the_model_wrote_through_the_workbench_is_what_the_next_session_rea
     workbench.hits.clear()
     again = door.text(cfg, "claude")
     assert "came from the Workbench" not in again and len(p.history("dedication")) == 1
-    assert workbench.hits == ["/pages"], "nothing new is one call"
+    assert [h for h in workbench.hits if h != "/waiting"] == ["/pages"], "nothing new is one call for the pages"
 
 
 def test_two_boxes_pull_the_same_page_and_agree(tmp_path, workbench):
@@ -274,3 +276,43 @@ def test_a_box_with_no_piton_shows_no_piton_fields(tmp_path, capsys):
     m = _show(config.load(str(y)), capsys)
     assert not any(f["key"].startswith("piton.") for f in m["fields"])
     assert not any(c["name"] == "piton" for c in m["connections"])
+
+
+# ── what is waiting, in the Workbench's words (28 Dec 2026) ──
+
+def test_the_door_says_what_is_waiting_under_the_letters(tmp_path, workbench):
+    cfg, p = _box(tmp_path, "desk", workbench)
+    p.set("dedication", "To whoever I am next time.")
+    workbench.state["waiting"] = {"counts": {"drafts": 1, "held": 2}, "unknown": [],
+                                  "text": "Waiting on you: 1 draft to review (list_drafts),\n 2 memories held for a fact (held_memories)."}
+    out = door.text(cfg, "claude")
+    assert "Waiting on you: 1 draft to review (list_drafts), 2 memories held for a fact (held_memories)." in out
+    assert out.index("To whoever I am next time.") < out.index("Waiting on you"), "after the page, with the counts"
+    assert "/waiting" in workbench.hits
+
+
+def test_a_woken_session_is_told_what_is_waiting_too(tmp_path, workbench):
+    cfg, p = _box(tmp_path, "desk", workbench)
+    p.set("dedication", "To whoever I am next time.")
+    workbench.state["waiting"] = {"counts": {"drafts": 1}, "unknown": [], "text": "Waiting on you: 1 draft to review (list_drafts)."}
+    assert "Waiting on you: 1 draft to review" in door.text(cfg, "claude", woken=True)
+
+
+@pytest.mark.parametrize("answer", [None, {"counts": {}, "unknown": ["drafts"], "text": ""}])
+def test_a_workbench_with_nothing_to_say_adds_no_line(tmp_path, workbench, answer):
+    """One from before /waiting answers 404; one that could count nothing answers an empty line."""
+    cfg, p = _box(tmp_path, "desk", workbench)
+    p.set("dedication", "To whoever I am next time.")
+    workbench.state["waiting"] = answer
+    out = door.text(cfg, "claude")
+    assert "Waiting" not in out and "waiting" not in out and "To whoever I am next time." in out
+
+
+def test_no_workbench_no_line_and_no_call(tmp_path, monkeypatch):
+    y = tmp_path / "claude.yaml"
+    y.write_text(f"carabiner: claude\nproject: {json.dumps(str(tmp_path))}\npiton: {json.dumps(str(tmp_path / 'piton'))}\n",
+                 encoding="utf-8")
+    cfg = config.load(str(y))
+    P.Piton(cfg.piton_dir()).make()
+    monkeypatch.setattr(door, "get_json", lambda *a, **k: (_ for _ in ()).throw(AssertionError("nobody to ask")))
+    assert door.waiting_line(cfg) == ""

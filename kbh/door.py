@@ -206,6 +206,26 @@ def pull(cfg: Any, p: "_piton.Piton", timeout: float = PULL_TIMEOUT) -> List[str
     return lines
 
 
+WAITING_TIMEOUT = 2.0            # the Workbench asks every store at once, each on a budget of its own
+
+
+def waiting_line(cfg: Any, timeout: float = WAITING_TIMEOUT) -> str:
+    """What is waiting on whoever lives here, in the Workbench's own words
+    (GET /waiting, 28 Dec 2026): how many drafts to review, facts to recheck,
+    memories held, cores at odds and promises due, each with the tool that
+    opens it. Counts, never content, like the letters line. Quiet when there
+    is no Workbench, when it is from before /waiting (404), or when it does
+    not answer: the pull above has already said so if it is down, and a line
+    nobody could get is not worth a second complaint at every session."""
+    conn = workbench_connection(cfg)
+    if not conn:
+        return ""
+    status, data, _ = get_json(conn, "/waiting", timeout)
+    if status != 200 or not isinstance(data, dict):
+        return ""
+    return " ".join(str(data.get("text") or "").split())
+
+
 def letters_line(bm: Dict[str, Any]) -> str:
     """Margin's own words for the count (seren_margin.bookmark)."""
     n = int(bm.get("unread_letters") or 0)
@@ -262,6 +282,12 @@ def text(cfg: Any, carabiner: str, margin: str = "", woken: bool = False) -> str
         lines.append(letters_line(bm))
     elif margin_err:
         lines.append(f"(Margin's letters are unavailable: {margin_err})")
+    try:
+        waits = waiting_line(cfg)
+    except Exception:  # noqa: BLE001 - a hook never fails the session
+        waits = ""
+    if waits:
+        lines.append(waits)
     lines += pulled_lines
     for x in problems:
         lines.append(f"(piton: {x})")
